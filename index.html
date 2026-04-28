@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5A623">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BantenBitcoin">
+<meta name="description" content="Bitcoin Tools Indonesia — Halving Clock, DCA Kalkulator, Satoshi Converter, Price Alert & Deep Knowledge Guide">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192x192.png">
+<link rel="icon" href="icons/icon-96x96.png">
+<title>BantenBitcoin — Bitcoin Tools Indonesia</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   ROOT VARIABLES
+═══════════════════════════════════════════ */
+:root {
+  --gold:#F5A623; --gold2:#FFD166; --dark-gold:#C97D10;
+  --bg:#030407; --bg2:#060810; --bg3:#0A0C14;
+  --panel:rgba(10,12,22,0.97); --panel2:rgba(15,17,28,0.95);
+  --border:rgba(245,166,35,0.18); --border2:rgba(245,166,35,0.35);
+  --green:#00FF88; --blue:#4ECDC4; --red:#FF4455; --orange:#FF6B35;
+  --muted:#445566; --muted2:#667788; --text:#C8D8E8; --text2:#E8EEF4;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --nav-h:64px;
+}
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Rajdhani',sans-serif;
+  min-height:100vh; overflow-x:hidden;
+  padding-bottom:calc(var(--nav-h) + var(--safe-bottom));
+}
+button{font-family:'Rajdhani',sans-serif;cursor:pointer;border:none;outline:none}
+input{font-family:'Rajdhani',sans-serif;outline:none}
+/* Scanlines */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.04) 2px,rgba(0,0,0,0.04) 4px);
+}
+/* ═══════════════════════════════════════════
+   SPLASH
+═══════════════════════════════════════════ */
+#splash{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:8000;transition:opacity .7s ease,visibility .7s;
+}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+.sp-logo{width:100px;height:100px;border-radius:50%;object-fit:cover;
+  border:2px solid var(--gold);box-shadow:0 0 40px rgba(245,166,35,.35);
+  animation:spPulse 1.5s infinite;margin-bottom:20px}
+@keyframes spPulse{0%,100%{box-shadow:0 0 40px rgba(245,166,35,.3)}50%{box-shadow:0 0 70px rgba(245,166,35,.65)}}
+.sp-brand{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;
+  color:var(--gold);letter-spacing:.3em;margin-bottom:6px}
+.sp-tag{font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:var(--muted);letter-spacing:.3em;margin-bottom:40px}
+.sp-bar{width:180px;height:2px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden}
+.sp-fill{height:100%;background:linear-gradient(90deg,var(--dark-gold),var(--gold),var(--gold2));
+  animation:spLoad 1.8s ease forwards}
+@keyframes spLoad{from{width:0}to{width:100%}}
+.sp-by{font-family:'Share Tech Mono',monospace;font-size:8px;color:#2A3444;
+  margin-top:16px;letter-spacing:.2em}
+/* ═══════════════════════════════════════════
+   INSTALL BANNER
+═══════════════════════════════════════════ */
+#installBanner{
+  position:fixed;bottom:calc(var(--nav-h) + var(--safe-bottom));left:0;right:0;
+  background:rgba(8,10,18,.98);border-top:1px solid var(--gold);
+  padding:12px 16px;display:none;align-items:center;gap:12px;z-index:500;
+  animation:slideUp .4s ease;
+}
+#installBanner.show{display:flex}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.ib-logo{width:40px;height:40px;border-radius:8px;object-fit:cover;flex-shrink:0}
+.ib-text{flex:1}
+.ib-title{font-family:'Orbitron',monospace;font-size:10px;color:var(--gold);font-weight:700;margin-bottom:2px}
+.ib-sub{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted)}
+.ib-btn{background:var(--gold);color:#000;padding:9px 16px;
+  font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:.1em;transition:background .2s}
+.ib-btn:hover{background:var(--gold2)}
+.ib-x{background:transparent;border:1px solid var(--muted);color:var(--muted);padding:9px 10px;
+  font-family:'Share Tech Mono',monospace;font-size:11px}
+/* ═══════════════════════════════════════════
+   STARS CANVAS
+═══════════════════════════════════════════ */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+/* ═══════════════════════════════════════════
+   TOP HEADER
+═══════════════════════════════════════════ */
+.topbar{
+  position:sticky;top:0;z-index:200;
+  background:rgba(3,4,7,.97);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  padding:10px 16px;padding-top:calc(10px + var(--safe-top));
+  display:flex;justify-content:space-between;align-items:center;
+}
+.tb-left{display:flex;align-items:center;gap:10px}
+.tb-logo{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid rgba(245,166,35,.4)}
+.tb-brand{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;
+  color:var(--gold);letter-spacing:.2em}
+.tb-right{display:flex;align-items:center;gap:10px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px var(--green);animation:liveDot 2s infinite}
+@keyframes liveDot{0%,100%{opacity:1}50%{opacity:.3}}
+.live-time{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted)}
+.btc-price-top{font-family:'Orbitron',monospace;font-size:10px;
+  color:var(--gold);letter-spacing:.05em}
+/* ═══════════════════════════════════════════
+   BOTTOM NAV
+═══════════════════════════════════════════ */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:300;
+  height:calc(var(--nav-h) + var(--safe-bottom));
+  background:rgba(3,4,7,.98);border-top:1px solid var(--border);
+  display:flex;align-items:flex-start;padding-top:8px;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:4px 2px;cursor:pointer;transition:all .25s;position:relative;
+}
+.nav-item::before{
+  content:'';position:absolute;top:-8px;left:20%;right:20%;
+  height:2px;background:var(--gold);transform:scaleX(0);
+  transition:transform .3s ease;border-radius:0 0 2px 2px;
+}
+.nav-item.active::before{transform:scaleX(1)}
+.nav-icon{font-size:18px;transition:transform .25s}
+.nav-item.active .nav-icon{transform:scale(1.15)}
+.nav-label{font-family:'Share Tech Mono',monospace;font-size:7.5px;
+  color:var(--muted);letter-spacing:.1em;transition:color .25s;text-transform:uppercase}
+.nav-item.active .nav-label{color:var(--gold)}
+/* ═══════════════════════════════════════════
+   PAGES
+═══════════════════════════════════════════ */
+.page{
+  position:relative;z-index:1;display:none;
+  min-height:calc(100vh - var(--nav-h) - 54px);
+  padding:20px 16px 16px;
+  animation:pageIn .35s ease;
+}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+/* Page title */
+.page-title{
+  font-family:'Orbitron',monospace;font-size:clamp(16px,4vw,24px);font-weight:900;
+  color:var(--gold);letter-spacing:.1em;margin-bottom:4px;
+}
+.page-sub{
+  font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:var(--muted);letter-spacing:.25em;margin-bottom:20px;
+}
+/* ═══════════════════════════════════════════
+   CARDS / PANELS
+═══════════════════════════════════════════ */
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  padding:18px;margin-bottom:14px;position:relative;overflow:hidden;
+}
+.card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--gold)}
+.card-title{
+  font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:var(--muted);letter-spacing:.3em;text-transform:uppercase;margin-bottom:14px;padding-left:8px;
+}
+/* ═══════════════════════════════════════════
+   INPUTS & BUTTONS
+═══════════════════════════════════════════ */
+.inp{
+  width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  color:var(--text2);padding:12px 14px;font-size:15px;font-weight:600;
+  transition:border-color .25s;
+}
+.inp:focus{border-color:var(--gold)}
+.inp::placeholder{color:var(--muted);font-size:12px}
+label.inp-label{
+  display:block;font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:var(--muted);letter-spacing:.2em;margin-bottom:6px;
+}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--gold);color:#000;padding:13px 20px;width:100%;
+  font-family:'Orbitron',monospace;font-size:11px;font-weight:700;
+  letter-spacing:.15em;transition:all .2s;cursor:pointer;border:none;margin-top:12px;
+}
+.btn:hover{background:var(--gold2);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.secondary{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.btn.secondary:hover{background:rgba(245,166,35,.08)}
+.btn.red{background:var(--red);color:#fff}
+.btn.red:hover{background:#ff6677}
+/* Select */
+select.inp{-webkit-appearance:none;appearance:none;cursor:pointer}
+/* Grid inputs */
+.inp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* ═══════════════════════════════════════════
+   RESULT BOXES
+═══════════════════════════════════════════ */
+.result-box{
+  background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.25);
+  padding:16px;text-align:center;margin-top:14px;position:relative;overflow:hidden;
+}
+.result-box::before{
+  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(245,166,35,.06),transparent);
+  animation:shimmer 3s infinite;
+}
+@keyframes shimmer{to{left:200%}}
+.result-label{font-family:'Share Tech Mono',monospace;font-size:8px;
+  color:var(--muted);letter-spacing:.3em;margin-bottom:6px}
+.result-value{font-family:'Orbitron',monospace;font-size:clamp(20px,5vw,32px);
+  font-weight:900;color:var(--gold);text-shadow:0 0 20px rgba(245,166,35,.4);letter-spacing:.03em}
+.result-sub{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);margin-top:4px}
+/* Metrics row */
+.metrics-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.metric-box{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);
+  padding:12px 10px;position:relative}
+.metric-box::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px}
+.metric-box.gold::after{background:var(--gold)}
+.metric-box.green::after{background:var(--green)}
+.metric-box.blue::after{background:var(--blue)}
+.metric-box.red::after{background:var(--red)}
+.metric-box.orange::after{background:var(--orange)}
+.mb-label{font-family:'Share Tech Mono',monospace;font-size:7px;
+  color:var(--muted);letter-spacing:.15em;margin-bottom:5px}
+.mb-val{font-family:'Orbitron',monospace;font-size:clamp(13px,3vw,18px);font-weight:700;line-height:1}
+.metric-box.gold .mb-val{color:var(--gold)}
+.metric-box.green .mb-val{color:var(--green)}
+.metric-box.blue .mb-val{color:var(--blue)}
+.metric-box.red .mb-val{color:var(--red)}
+.metric-box.orange .mb-val{color:var(--orange)}
+.mb-note{font-family:'Share Tech Mono',monospace;font-size:7px;color:#2A3444;margin-top:3px}
+/* Scenario cards */
+.scenario-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sc-card{padding:12px;border:1px solid var(--border);background:rgba(255,255,255,.02);text-align:center}
+.sc-badge{font-family:'Share Tech Mono',monospace;font-size:7px;
+  letter-spacing:.2em;color:var(--muted);margin-bottom:6px}
+.sc-price{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;
+  color:var(--gold);margin-bottom:4px}
+.sc-val{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;line-height:1.1}
+.sc-ret{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--green);margin-top:3px}
+/* ═══════════════════════════════════════════
+   PAGE 1 — HALVING CLOCK
+═══════════════════════════════════════════ */
+.clock-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.clock-svg-wrap{width:min(320px,88vw);height:min(320px,88vw)}
+#halvClock{width:100%;height:100%;filter:drop-shadow(0 0 20px rgba(245,166,35,.12))}
+.h-badge{
+  background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.3);
+  padding:12px 20px;text-align:center;width:100%;max-width:340px;position:relative;overflow:hidden;
+}
+.h-badge::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(245,166,35,.07),transparent);animation:shimmer 3s infinite}
+/* Epoch timeline */
+.ep-row{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;
+  margin-bottom:4px;border-left:2px solid transparent;
+}
+.ep-row.done{border-left-color:var(--green);background:rgba(0,255,136,.04)}
+.ep-row.now{border-left-color:var(--gold);background:rgba(245,166,35,.08);animation:epPulse 3s infinite}
+.ep-row.next{border-left-color:var(--blue);background:rgba(78,205,196,.04)}
+.ep-row.future{border-left-color:var(--muted);opacity:.45}
+@keyframes epPulse{0%,100%{background:rgba(245,166,35,.08)}50%{background:rgba(245,166,35,.15)}}
+.ep-h{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;min-width:46px}
+.ep-row.done .ep-h{color:var(--green)}
+.ep-row.now .ep-h{color:var(--gold);text-shadow:0 0 10px rgba(245,166,35,.5)}
+.ep-row.next .ep-h{color:var(--blue)}
+.ep-row.future .ep-h{color:var(--muted)}
+.ep-desc{flex:1}
+.ep-ev{font-size:10px;font-weight:600}
+.ep-row.done .ep-ev{color:var(--green)}
+.ep-row.now .ep-ev{color:var(--gold)}
+.ep-row.next .ep-ev{color:var(--blue)}
+.ep-row.future .ep-ev{color:#445566}
+.ep-date{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);margin-top:1px}
+.ep-st{font-family:'Share Tech Mono',monospace;font-size:8px;padding:2px 7px}
+.ep-row.done .ep-st{color:var(--green);background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3)}
+.ep-row.now .ep-st{color:var(--gold);background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.4);animation:stBlink 1.5s infinite}
+.ep-row.next .ep-st{color:var(--blue);background:rgba(78,205,196,.1);border:1px solid rgba(78,205,196,.3)}
+@keyframes stBlink{0%,100%{opacity:1}50%{opacity:.4}}
+/* Progress bar */
+.prog-wrap{padding:0 2px}
+.prog-info{display:flex;justify-content:space-between;margin-bottom:7px;
+  font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted)}
+.prog-track{width:100%;height:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);position:relative}
+.prog-fill{height:100%;background:linear-gradient(90deg,#C97D10,var(--gold),var(--gold2));
+  box-shadow:0 0 10px rgba(245,166,35,.4);width:0;transition:width 1.5s ease;position:relative}
+.prog-fill::after{content:'';position:absolute;right:-1px;top:-3px;width:2px;height:13px;
+  background:white;box-shadow:0 0 6px white}
+.prog-marks{display:flex;justify-content:space-between;margin-top:7px}
+.pm{font-family:'Share Tech Mono',monospace;font-size:7px;color:var(--muted);text-align:center;line-height:1.4}
+.pm.a{color:var(--gold)}
+/* Interpretation */
+.interp{background:rgba(245,166,35,.04);border:1px solid rgba(245,166,35,.18);padding:14px}
+.interp-title{font-family:'Orbitron',monospace;font-size:9px;color:var(--gold);letter-spacing:.2em;margin-bottom:10px}
+.interp-line{display:flex;gap:7px;margin-bottom:7px;font-size:10px;color:#8899AA;line-height:1.5}
+.interp-line::before{content:'▸';color:var(--gold);flex-shrink:0}
+/* ═══════════════════════════════════════════
+   PAGE 2 — DCA CALCULATOR
+═══════════════════════════════════════════ */
+.range-wrap{margin:6px 0 10px}
+input[type=range]{
+  -webkit-appearance:none;width:100%;height:4px;
+  background:rgba(255,255,255,.08);border-radius:2px;outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:var(--gold);cursor:pointer;box-shadow:0 0 8px rgba(245,166,35,.5);
+}
+.range-val{font-family:'Orbitron',monospace;font-size:18px;font-weight:700;
+  color:var(--gold);text-align:center;margin-bottom:4px}
+.range-label{font-family:'Share Tech Mono',monospace;font-size:8px;
+  color:var(--muted);text-align:center;letter-spacing:.2em}
+/* Chart bars */
+.bar-chart{display:flex;align-items:flex-end;gap:4px;height:100px;margin-top:12px;padding:0 4px}
+.bar-grp{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar-year{font-family:'Share Tech Mono',monospace;font-size:7px;color:var(--muted)}
+.bar-outer{width:100%;border-radius:0;position:relative;overflow:hidden;background:rgba(255,255,255,.04)}
+.bar-inner{width:100%;background:linear-gradient(to top,var(--dark-gold),var(--gold));
+  border-radius:0;transition:height .8s ease;position:relative}
+.bar-inner.modal{background:linear-gradient(to top,rgba(78,205,196,.4),var(--blue))}
+/* ═══════════════════════════════════════════
+   PAGE 3 — SATOSHI CONVERTER
+═══════════════════════════════════════════ */
+.conv-display{
+  background:rgba(245,166,35,.05);border:1px solid rgba(245,166,35,.25);
+  padding:20px 16px;text-align:center;position:relative;overflow:hidden;margin-bottom:12px;
+}
+.conv-display::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(245,166,35,.07),transparent);animation:shimmer 3s infinite}
+.conv-amount{font-family:'Orbitron',monospace;font-size:clamp(28px,7vw,48px);
+  font-weight:900;color:var(--gold);text-shadow:0 0 20px rgba(245,166,35,.4);line-height:1.1}
+.conv-unit{font-family:'Share Tech Mono',monospace;font-size:10px;
+  color:var(--muted);letter-spacing:.3em;margin-top:4px}
+.conv-equal{font-family:'Orbitron',monospace;font-size:clamp(16px,4vw,24px);
+  font-weight:700;color:var(--text2);margin:10px 0}
+.conv-result{font-family:'Orbitron',monospace;font-size:clamp(20px,5vw,32px);
+  font-weight:900;color:var(--blue);text-shadow:0 0 20px rgba(78,205,196,.3)}
+.conv-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.conv-btn{
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  color:var(--text);padding:10px 8px;font-family:'Rajdhani',sans-serif;
+  font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;
+}
+.conv-btn:hover{background:rgba(245,166,35,.08);border-color:var(--gold)}
+.conv-btn.active{background:rgba(245,166,35,.12);border-color:var(--gold);color:var(--gold)}
+/* Quick calc */
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.quick-btn{
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  padding:10px 6px;text-align:center;cursor:pointer;transition:all .2s;
+}
+.quick-btn:hover{border-color:var(--gold);background:rgba(245,166,35,.06)}
+.quick-idr{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--text2)}
+.quick-sat{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);margin-top:2px}
+/* ═══════════════════════════════════════════
+   PAGE 4 — PRICE ALERT
+═══════════════════════════════════════════ */
+.alert-list{margin-top:12px}
+.alert-item{
+  display:flex;align-items:center;gap:10px;padding:12px;
+  background:rgba(255,255,255,.02);border:1px solid var(--border);
+  margin-bottom:8px;transition:all .2s;
+}
+.alert-item.triggered{border-color:var(--green);background:rgba(0,255,136,.06)}
+.alert-item.triggered-down{border-color:var(--red);background:rgba(255,68,85,.06)}
+.alert-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.alert-dot.up{background:var(--green)}
+.alert-dot.down{background:var(--red)}
+.alert-dot.wait{background:var(--muted);animation:liveDot 2s infinite}
+.alert-info{flex:1}
+.alert-price{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--text2)}
+.alert-desc{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);margin-top:2px}
+.alert-del{background:transparent;border:1px solid rgba(255,68,85,.3);
+  color:var(--red);padding:6px 10px;font-family:'Share Tech Mono',monospace;font-size:9px;cursor:pointer;transition:all .2s}
+.alert-del:hover{background:rgba(255,68,85,.1)}
+.alert-empty{text-align:center;padding:30px 20px;
+  font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.2em}
+/* Notification permission */
+.notif-banner{
+  background:rgba(78,205,196,.06);border:1px solid rgba(78,205,196,.25);
+  padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px;
+}
+.notif-text{flex:1;font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:var(--muted);line-height:1.5;letter-spacing:.05em}
+.notif-btn{background:var(--blue);color:#000;padding:8px 14px;
+  font-family:'Orbitron',monospace;font-size:8px;font-weight:700;cursor:pointer;border:none;flex-shrink:0}
+/* ═══════════════════════════════════════════
+   PAGE 5 — DEEP KNOWLEDGE
+═══════════════════════════════════════════ */
+.knowledge-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kn-card{
+  background:var(--panel2);border:1px solid var(--border);
+  padding:14px 12px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;
+}
+.kn-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px}
+.kn-card.c1::before{background:var(--gold)}
+.kn-card.c2::before{background:var(--green)}
+.kn-card.c3::before{background:var(--blue)}
+.kn-card.c4::before{background:var(--orange)}
+.kn-card.c5::before{background:var(--red)}
+.kn-card.c6::before{background:var(--muted2)}
+.kn-card:hover{transform:translateY(-2px);border-color:rgba(245,166,35,.35)}
+.kn-icon{font-size:22px;margin-bottom:8px}
+.kn-title{font-family:'Orbitron',monospace;font-size:9px;font-weight:700;
+  color:var(--text2);margin-bottom:4px;letter-spacing:.05em}
+.kn-desc{font-family:'Share Tech Mono',monospace;font-size:7px;
+  color:var(--muted);line-height:1.5}
+/* Knowledge detail modal */
+#knModal{
+  position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.85);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:none;overflow-y:auto;padding:20px 16px;
+}
+#knModal.show{display:block;animation:modalIn .3s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.modal-inner{
+  background:var(--bg2);border:1px solid var(--border);
+  max-width:600px;margin:0 auto;position:relative;padding:24px 20px;
+}
+.modal-close{
+  position:absolute;top:14px;right:14px;
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);width:32px;height:32px;font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.modal-close:hover{border-color:var(--red);color:var(--red)}
+.modal-tag{font-family:'Share Tech Mono',monospace;font-size:8px;
+  color:var(--muted);letter-spacing:.3em;margin-bottom:10px}
+.modal-title{font-family:'Orbitron',monospace;font-size:clamp(16px,4vw,22px);
+  font-weight:900;color:var(--gold);margin-bottom:16px;letter-spacing:.05em}
+.modal-body{font-size:13px;color:#AABBCC;line-height:1.8}
+.modal-body strong{color:var(--gold)}
+.modal-body .point{
+  display:flex;gap:10px;margin-bottom:12px;padding:10px 12px;
+  background:rgba(255,255,255,.02);border-left:2px solid var(--gold);
+}
+.modal-body .point::before{content:'▸';color:var(--gold);flex-shrink:0}
+.modal-quote{
+  background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.2);
+  padding:14px 16px;margin:16px 0;font-style:italic;
+  font-size:12px;color:var(--gold);line-height:1.7;
+}
+/* ═══════════════════════════════════════════
+   BOTTOM BRAND
+═══════════════════════════════════════════ */
+.page-footer{
+  text-align:center;padding:16px 0 4px;
+  border-top:1px solid var(--border);margin-top:20px;
+}
+.pf-brand{font-family:'Orbitron',monospace;font-size:10px;color:var(--gold);
+  letter-spacing:.3em;margin-bottom:4px}
+.pf-by{font-family:'Share Tech Mono',monospace;font-size:8px;color:#2A3444;letter-spacing:.2em}
+/* ═══════════════════════════════════════════
+   MISC
+═══════════════════════════════════════════ */
+.sep{width:100%;height:1px;background:var(--border);margin:14px 0}
+.tag{display:inline-block;font-family:'Share Tech Mono',monospace;font-size:8px;
+  letter-spacing:.15em;padding:3px 8px;margin-bottom:10px}
+.tag.live{color:var(--green);background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.25)}
+.tag.warn{color:var(--orange);background:rgba(255,107,53,.1);border:1px solid rgba(255,107,53,.25)}
+.tag.info{color:var(--blue);background:rgba(78,205,196,.1);border:1px solid rgba(78,205,196,.25)}
+/* Toasts */
+#toast{
+  position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-20px);
+  background:rgba(10,12,22,.98);border:1px solid var(--gold);
+  color:var(--text2);padding:10px 20px;z-index:999;
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.1em;
+  opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <img src="icons/icon-192x192.png" class="sp-logo" alt="logo">
+  <div class="sp-brand">BANTENBITCOIN</div>
+  <div class="sp-tag">MEMBANGUN MASA DEPAN DIGITAL</div>
+  <div class="sp-bar"><div class="sp-fill"></div></div>
+  <div class="sp-by">by nzmlfhmy · April 2026</div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div id="installBanner">
+  <img src="icons/icon-96x96.png" class="ib-logo" alt="logo">
+  <div class="ib-text">
+    <div class="ib-title">Install BantenBitcoin</div>
+    <div class="ib-sub">Gratis · Offline ready · No login</div>
+  </div>
+  <button class="ib-btn" id="installBtn">INSTALL</button>
+  <button class="ib-x" id="dismissBtn">✕</button>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- STARS -->
+<canvas id="stars"></canvas>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="tb-left">
+    <img src="icons/icon-96x96.png" class="tb-logo" alt="logo">
+    <div class="tb-brand">BANTENBITCOIN</div>
+  </div>
+  <div class="tb-right">
+    <div class="btc-price-top" id="topPrice">₿ ---</div>
+    <div class="live-dot"></div>
+    <div class="live-time" id="liveTime">--:--:--</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 1 — HALVING CLOCK
+══════════════════════════════════════════════ -->
+<div class="page active" id="page-clock">
+  <div class="page-title">HALVING CLOCK</div>
+  <div class="page-sub">BITCOIN EPOCH #5 · LIVE POSITION</div>
+
+  <div class="clock-wrap">
+    <div class="tag live">● LIVE EPOCH #5</div>
+
+    <div class="clock-svg-wrap">
+      <svg id="halvClock" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="bgG" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#0A0C14"/>
+            <stop offset="100%" stop-color="#030407"/>
+          </radialGradient>
+          <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="sglow"><feGaussianBlur stdDeviation="5" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <circle cx="200" cy="200" r="198" fill="#030407" stroke="rgba(245,166,35,.1)" stroke-width="1"/>
+        <circle cx="200" cy="200" r="182" fill="url(#bgG)"/>
+        <circle cx="200" cy="200" r="160" fill="none" stroke="rgba(255,255,255,.04)" stroke-width=".5"/>
+        <circle cx="200" cy="200" r="120" fill="none" stroke="rgba(255,255,255,.03)" stroke-width=".5"/>
+        <circle cx="200" cy="200" r="80"  fill="none" stroke="rgba(255,255,255,.02)" stroke-width=".5"/>
+        <g id="ck-ticks"></g>
+        <!-- Arc tracks -->
+        <circle cx="200" cy="200" r="160" fill="none"
+          stroke="rgba(255,255,255,.05)" stroke-width="14"
+          stroke-dasharray="1005 1005" transform="rotate(-90 200 200)"/>
+        <circle id="ck-done" cx="200" cy="200" r="160" fill="none"
+          stroke="#00FF88" stroke-width="14" stroke-opacity=".65"
+          transform="rotate(-90 200 200)"/>
+        <circle id="ck-curr" cx="200" cy="200" r="160" fill="none"
+          stroke="#F5A623" stroke-width="14" stroke-opacity=".9"
+          filter="url(#glow)" transform="rotate(-90 200 200)"/>
+        <circle id="ck-next" cx="200" cy="200" r="160" fill="none"
+          stroke="#4ECDC4" stroke-width="2" stroke-opacity=".35"
+          stroke-dasharray="4 5" transform="rotate(-90 200 200)"/>
+        <g id="ck-miles"></g>
+        <!-- Center -->
+        <circle cx="200" cy="200" r="58" fill="rgba(6,8,12,.95)" stroke="rgba(245,166,35,.2)" stroke-width="1"/>
+        <text x="200" y="192" text-anchor="middle" font-family="Arial" font-size="24"
+          font-weight="900" fill="#F5A623" opacity=".9" filter="url(#glow)">₿</text>
+        <text id="ck-hval" x="200" y="210" text-anchor="middle"
+          font-family="Orbitron,monospace" font-size="8.5" font-weight="700"
+          fill="#F5A623" letter-spacing="1">h=4.280</text>
+        <text x="200" y="224" text-anchor="middle"
+          font-family="Share Tech Mono,monospace" font-size="6"
+          fill="#445566" letter-spacing="2">EPOCH #5</text>
+        <text x="200" y="236" text-anchor="middle"
+          font-family="Orbitron,monospace" font-size="5"
+          fill="rgba(245,166,35,.15)" letter-spacing="3">BANTENBITCOIN</text>
+        <g id="ck-yah"></g>
+        <g id="ck-labels"></g>
+      </svg>
+    </div>
+
+    <div class="h-badge">
+      <div class="result-label">CURRENT H-VALUE · HALVING EPOCH #5</div>
+      <div class="result-value">h = 4.28036</div>
+      <div class="result-sub">BLOCK: 898,876 · 4 H 06:43:43</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-title">▸ EPOCH #5 TIMELINE</div>
+    <div class="ep-row done"><div class="ep-h">h=4.00</div>
+      <div class="ep-desc"><div class="ep-ev">HALVING KE-4</div><div class="ep-date">April 2024</div></div>
+      <div class="ep-st">LEWAT ✓</div></div>
+    <div class="ep-row done"><div class="ep-h">h=4.25</div>
+      <div class="ep-desc"><div class="ep-ev">QUARTER PERTAMA</div><div class="ep-date">Apr 2025 · ATH $126K</div></div>
+      <div class="ep-st">LEWAT ✓</div></div>
+    <div class="ep-row now"><div class="ep-h">h=4.28</div>
+      <div class="ep-desc"><div class="ep-ev">◄ KITA DI SINI</div><div class="ep-date">April 2026</div></div>
+      <div class="ep-st">● LIVE</div></div>
+    <div class="ep-row next"><div class="ep-h">h=4.50</div>
+      <div class="ep-desc"><div class="ep-ev">QUARTER KEDUA</div><div class="ep-date">10 April 2026</div></div>
+      <div class="ep-st">~15 HARI</div></div>
+    <div class="ep-row future"><div class="ep-h">h=4.75</div>
+      <div class="ep-desc"><div class="ep-ev">QUARTER KETIGA</div><div class="ep-date">~2027</div></div>
+      <div class="ep-st">FUTURE</div></div>
+    <div class="ep-row future"><div class="ep-h">h=5.00</div>
+      <div class="ep-desc"><div class="ep-ev">HALVING KE-5</div><div class="ep-date">~2028</div></div>
+      <div class="ep-st">FUTURE</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">▸ PROGRESS SIKLUS</div>
+    <div class="prog-wrap">
+      <div class="prog-info">
+        <span>h=4.00 START</span>
+        <span style="color:var(--gold)">28.04% selesai</span>
+        <span>h=5.00 END</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      <div class="prog-marks">
+        <div class="pm a">4.00<br>START</div>
+        <div class="pm a">4.25<br>Q1✓</div>
+        <div class="pm a" style="color:var(--gold)">4.28<br>NOW</div>
+        <div class="pm">4.50<br>Q2</div>
+        <div class="pm">4.75<br>Q3</div>
+        <div class="pm">5.00<br>END</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="interp">
+    <div class="interp-title">▸ APA ARTINYA POSISI INI?</div>
+    <div class="interp-line">Kita di <strong style="color:var(--gold)">28% perjalanan</strong> siklus ke-5 — masih sangat awal.</div>
+    <div class="interp-line">ATH $126K sudah terjadi. Koreksi 40% sekarang adalah pola <strong style="color:var(--gold)">normal post-ATH</strong> setiap siklus.</div>
+    <div class="interp-line">Posisi ini adalah zona <strong style="color:var(--green)">akumulasi premium</strong> — institusi beli saat retail panik.</div>
+    <div class="interp-line">Masih <strong style="color:var(--gold)">72% perjalanan</strong> tersisa sebelum Halving ke-5 ~2028.</div>
+  </div>
+
+  <div class="page-footer">
+    <div class="pf-brand">BANTENBITCOIN</div>
+    <div class="pf-by">by nzmlfhmy · Membangun Masa Depan Digital</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 2 — DCA CALCULATOR
+══════════════════════════════════════════════ -->
+<div class="page" id="page-dca">
+  <div class="page-title">DCA KALKULATOR</div>
+  <div class="page-sub">SIMULASI INVESTASI RUTIN BITCOIN</div>
+
+  <div class="card">
+    <div class="card-title">▸ KONFIGURASI DCA-MU</div>
+    <label class="inp-label">JUMLAH DCA PER BULAN (RUPIAH)</label>
+    <div class="range-wrap">
+      <div class="range-val" id="dcaAmountVal">Rp 2.500.000</div>
+      <div class="range-label">geser untuk ubah jumlah</div>
+      <input type="range" id="dcaAmount" min="100000" max="10000000" value="2500000" step="100000">
+    </div>
+    <label class="inp-label">DURASI INVESTASI</label>
+    <div class="inp-grid">
+      <button class="conv-btn active" onclick="setDuration(12,this)">1 Tahun</button>
+      <button class="conv-btn" onclick="setDuration(24,this)">2 Tahun</button>
+      <button class="conv-btn" onclick="setDuration(36,this)">3 Tahun</button>
+      <button class="conv-btn" onclick="setDuration(48,this)">4 Tahun</button>
+    </div>
+    <div class="sep"></div>
+    <label class="inp-label">HARGA BTC SAAT INI (ESTIMASI)</label>
+    <input class="inp" type="number" id="dcaBtcPrice" value="1250000000" placeholder="Harga BTC dalam IDR">
+    <button class="btn" onclick="calcDCA()">⚡ HITUNG DCA</button>
+  </div>
+
+  <div id="dcaResult" style="display:none">
+    <div class="metrics-row">
+      <div class="metric-box blue">
+        <div class="mb-label">TOTAL MODAL</div>
+        <div class="mb-val" id="dcaModal">-</div>
+        <div class="mb-note">total diinvestasikan</div>
+      </div>
+      <div class="metric-box gold">
+        <div class="mb-label">BTC TERKUMPUL</div>
+        <div class="mb-val" id="dcaBtc">-</div>
+        <div class="mb-note">estimasi akumulasi</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="card-title">▸ SKENARIO HARGA BTC 2030</div>
+      <div class="scenario-row" id="dcaScenarios"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">▸ GRAFIK PERTUMBUHAN NILAI</div>
+      <div class="bar-chart" id="dcaChart"></div>
+    </div>
+
+    <div class="interp" style="margin-top:0">
+      <div class="interp-title">▸ STRATEGI OPTIMAL</div>
+      <div class="interp-line">Beli setiap <strong style="color:var(--gold)">Senin pukul 10:00–11:00 WIB</strong> — harga historis terendah dalam minggu.</div>
+      <div class="interp-line">Saat Fear &amp; Greed &lt; 25, beli <strong style="color:var(--gold)">2–3x lipat</strong> jumlah normalmu.</div>
+      <div class="interp-line">Jangan lihat portofolio lebih dari <strong style="color:var(--gold)">1x sehari</strong> — ini bukan trading.</div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div class="pf-brand">BANTENBITCOIN</div>
+    <div class="pf-by">by nzmlfhmy · Membangun Masa Depan Digital</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 3 — SATOSHI CONVERTER
+══════════════════════════════════════════════ -->
+<div class="page" id="page-conv">
+  <div class="page-title">SATOSHI CONVERTER</div>
+  <div class="page-sub">KONVERSI RUPIAH ↔ SATOSHI ↔ BTC</div>
+
+  <div class="tag live" id="convPriceTag">● Harga: memuat...</div>
+
+  <div class="card">
+    <div class="card-title">▸ MODE KONVERSI</div>
+    <div class="conv-btns">
+      <button class="conv-btn active" id="modeIdr" onclick="setMode('idr')">IDR → Satoshi</button>
+      <button class="conv-btn" id="modeSat" onclick="setMode('sat')">Satoshi → IDR</button>
+      <button class="conv-btn" id="modeBtc" onclick="setMode('btc')">BTC → IDR</button>
+      <button class="conv-btn" id="modeIdrBtc" onclick="setMode('idrbtc')">IDR → BTC</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" id="convInputLabel">▸ MASUKKAN JUMLAH RUPIAH</div>
+    <input class="inp" type="number" id="convInput" placeholder="Ketik jumlah..." oninput="doConvert()">
+    <div class="conv-display" style="margin-top:12px">
+      <div class="result-label" id="convFromLabel">RUPIAH</div>
+      <div class="conv-amount" id="convFrom">0</div>
+      <div class="conv-equal">=</div>
+      <div class="result-label" id="convToLabel">SATOSHI</div>
+      <div class="conv-result" id="convTo">0</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">▸ REFERENSI CEPAT</div>
+    <div class="quick-grid" id="quickGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">▸ FAKTA MENARIK SATOSHI</div>
+    <div class="interp-line" style="font-size:10px;color:#8899AA;margin-bottom:8px;display:flex;gap:7px"><span>▸</span><span>1 Bitcoin = <strong style="color:var(--gold)">100.000.000 Satoshi</strong> (100 juta)</span></div>
+    <div class="interp-line" style="font-size:10px;color:#8899AA;margin-bottom:8px;display:flex;gap:7px"><span>▸</span><span>Satoshi adalah unit terkecil Bitcoin, diciptakan oleh Satoshi Nakamoto</span></div>
+    <div class="interp-line" style="font-size:10px;color:#8899AA;margin-bottom:8px;display:flex;gap:7px"><span>▸</span><span>Total semua Satoshi yang pernah ada: <strong style="color:var(--gold)">2.100.000.000.000.000</strong> (2,1 kuadriliun)</span></div>
+    <div class="interp-line" style="font-size:10px;color:#8899AA;display:flex;gap:7px"><span>▸</span><span>DCA Rp2.500.000/bulan = kamu kumpulkan ribuan satoshi setiap hari</span></div>
+  </div>
+
+  <div class="page-footer">
+    <div class="pf-brand">BANTENBITCOIN</div>
+    <div class="pf-by">by nzmlfhmy · Membangun Masa Depan Digital</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 4 — PRICE ALERT
+══════════════════════════════════════════════ -->
+<div class="page" id="page-alert">
+  <div class="page-title">PRICE ALERT</div>
+  <div class="page-sub">NOTIFIKASI HARGA BITCOIN IDR</div>
+
+  <div class="notif-banner" id="notifBanner">
+    <div class="notif-text">Aktifkan notifikasi untuk mendapat alert saat harga tercapai</div>
+    <button class="notif-btn" onclick="reqNotif()">AKTIFKAN</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">▸ SET TARGET HARGA</div>
+    <label class="inp-label">HARGA TARGET (RUPIAH)</label>
+    <input class="inp" type="number" id="alertPrice" placeholder="Contoh: 1500000000">
+    <div class="inp-grid" style="margin-top:10px">
+      <button class="conv-btn active" id="alertDir1" onclick="setAlertDir('above',this)">⬆ Naik ke atas</button>
+      <button class="conv-btn" id="alertDir2" onclick="setAlertDir('below',this)">⬇ Turun ke bawah</button>
+    </div>
+    <button class="btn" onclick="addAlert()">+ TAMBAH ALERT</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">▸ HARGA SAAT INI</div>
+    <div class="metrics-row">
+      <div class="metric-box gold">
+        <div class="mb-label">BTC / IDR</div>
+        <div class="mb-val" id="alertCurPrice">Memuat...</div>
+        <div class="mb-note">update tiap 30 detik</div>
+      </div>
+      <div class="metric-box blue">
+        <div class="mb-label">ALERTS AKTIF</div>
+        <div class="mb-val" id="alertCount">0</div>
+        <div class="mb-note">total alert terpasang</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">▸ ALERT TERPASANG</div>
+    <div id="alertList"><div class="alert-empty">Belum ada alert.<br>Set target harga di atas.</div></div>
+  </div>
+
+  <div class="interp">
+    <div class="interp-title">▸ TIPS PENGGUNAAN</div>
+    <div class="interp-line">Set alert di bawah harga sekarang untuk <strong style="color:var(--green)">zona beli DCA</strong> saat harga turun.</div>
+    <div class="interp-line">Set alert di atas harga sekarang untuk <strong style="color:var(--gold)">pantau kenaikan</strong> menuju target.</div>
+    <div class="interp-line">Kombinasi dengan <strong style="color:var(--gold)">Fear &amp; Greed &lt; 20</strong> = sinyal beli agresif terkuat.</div>
+  </div>
+
+  <div class="page-footer">
+    <div class="pf-brand">BANTENBITCOIN</div>
+    <div class="pf-by">by nzmlfhmy · Membangun Masa Depan Digital</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 5 — DEEP KNOWLEDGE
+══════════════════════════════════════════════ -->
+<div class="page" id="page-know">
+  <div class="page-title">DEEP KNOWLEDGE</div>
+  <div class="page-sub">PANDUAN BITCOIN DARI LAPISAN TERDALAM</div>
+
+  <div class="knowledge-grid" id="knGrid"></div>
+
+  <div class="interp">
+    <div class="interp-title">▸ QUOTE HARI INI</div>
+    <div id="dailyQuote" style="font-style:italic;font-size:12px;color:var(--gold);line-height:1.7;padding:0 4px"></div>
+  </div>
+
+  <div class="page-footer">
+    <div class="pf-brand">BANTENBITCOIN</div>
+    <div class="pf-by">by nzmlfhmy · Membangun Masa Depan Digital</div>
+  </div>
+</div>
+
+<!-- KNOWLEDGE MODAL -->
+<div id="knModal">
+  <div class="modal-inner">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-tag" id="modalTag"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="goPage('clock',this)">
+    <div class="nav-icon">⏱</div>
+    <div class="nav-label">Halving</div>
+  </div>
+  <div class="nav-item" onclick="goPage('dca',this)">
+    <div class="nav-icon">📈</div>
+    <div class="nav-label">DCA Calc</div>
+  </div>
+  <div class="nav-item" onclick="goPage('conv',this)">
+    <div class="nav-icon">⚡</div>
+    <div class="nav-label">Satoshi</div>
+  </div>
+  <div class="nav-item" onclick="goPage('alert',this)">
+    <div class="nav-icon">🔔</div>
+    <div class="nav-label">Alert</div>
+  </div>
+  <div class="nav-item" onclick="goPage('know',this)">
+    <div class="nav-icon">₿</div>
+    <div class="nav-label">Knowledge</div>
+  </div>
+</nav>
+
+<script>
+// ═══════════════════════════════════════════
+// STARS
+// ═══════════════════════════════════════════
+const sc = document.getElementById('stars');
+const sx = sc.getContext('2d');
+let stars = [];
+function resizeSc(){sc.width=window.innerWidth;sc.height=window.innerHeight}
+function initStars(){stars=[];for(let i=0;i<150;i++)stars.push({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*1.1,o:Math.random()*.5+.1,sp:Math.random()*.003+.001,ph:Math.random()*Math.PI*2})}
+function drawStars(t){sx.clearRect(0,0,sc.width,sc.height);stars.forEach(s=>{const op=s.o*(.5+.5*Math.sin(t*s.sp*1000+s.ph));sx.beginPath();sx.arc(s.x,s.y,s.r,0,Math.PI*2);sx.fillStyle=`rgba(200,216,232,${op})`;sx.fill()})}
+resizeSc();initStars();
+window.addEventListener('resize',()=>{resizeSc();initStars()});
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function goPage(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════
+// LIVE TIME
+// ═══════════════════════════════════════════
+function updateTime(){
+  const n=new Date();
+  document.getElementById('liveTime').textContent=
+    String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
+}
+updateTime();setInterval(updateTime,1000);
+
+// ═══════════════════════════════════════════
+// BITCOIN PRICE (CoinGecko free API)
+// ═══════════════════════════════════════════
+let btcPriceIDR = 1250000000;
+let btcPriceUSD = 75000;
+
+async function fetchBTCPrice(){
+  try{
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=idr,usd');
+    const d=await r.json();
+    btcPriceIDR=d.bitcoin.idr;
+    btcPriceUSD=d.bitcoin.usd;
+    const fmt = btcPriceIDR>=1e12 ? (btcPriceIDR/1e12).toFixed(2)+'T'
+              : btcPriceIDR>=1e9 ? (btcPriceIDR/1e9).toFixed(2)+'M'
+              : (btcPriceIDR/1e6).toFixed(0)+'Jt';
+    document.getElementById('topPrice').textContent='₿ Rp'+fmt;
+    document.getElementById('alertCurPrice').textContent='Rp'+fmtIDR(btcPriceIDR);
+    document.getElementById('convPriceTag').textContent='● Rp'+fmtIDR(btcPriceIDR)+' / BTC';
+    document.getElementById('dcaBtcPrice').value=Math.round(btcPriceIDR);
+    updateQuickGrid();
+    checkAlerts();
+  }catch(e){console.log('Price fetch failed, using default')}
+}
+fetchBTCPrice();
+setInterval(fetchBTCPrice,30000);
+
+function fmtIDR(n){
+  if(n>=1e12)return(n/1e12).toFixed(2)+' T';
+  if(n>=1e9)return(n/1e9).toFixed(2)+' M';
+  if(n>=1e6)return(n/1e6).toFixed(1)+' Jt';
+  return Math.round(n).toLocaleString('id');
+}
+function fmtSat(n){
+  if(n>=1e9)return(n/1e9).toFixed(2)+'M sat';
+  if(n>=1e6)return(n/1e6).toFixed(2)+'Jt sat';
+  if(n>=1e3)return(n/1e3).toFixed(2)+'K sat';
+  return Math.round(n)+' sat';
+}
+
+// ═══════════════════════════════════════════
+// HALVING CLOCK SVG
+// ═══════════════════════════════════════════
+const NS='http://www.w3.org/2000/svg';
+const CCX=200,CCY=200,CR=160,CCIRC=2*Math.PI*CR;
+
+function ckPolar(deg,r){const rad=(deg-90)*Math.PI/180;return{x:CCX+r*Math.cos(rad),y:CCY+r*Math.sin(rad)}}
+function hToA(h){return((h-4)/1)*360}
+function arcP(h1,h2){const s=hToA(h1),e=hToA(h2),sp=((e-s)+360)%360,dl=(sp/360)*CCIRC,off=CCIRC-(s/360)*CCIRC;return{da:`${dl} ${CCIRC-dl}`,off}}
+
+function drawCKTicks(){
+  const g=document.getElementById('ck-ticks');g.innerHTML='';
+  for(let i=0;i<=40;i++){
+    const a=i*9,maj=i%4===0;
+    const r1=maj?CR+10:CR+6,r2=maj?CR+14:CR+8;
+    const p1=ckPolar(a,r1),p2=ckPolar(a,r2);
+    const l=document.createElementNS(NS,'line');
+    l.setAttribute('x1',p1.x);l.setAttribute('y1',p1.y);
+    l.setAttribute('x2',p2.x);l.setAttribute('y2',p2.y);
+    l.setAttribute('stroke',maj?'rgba(245,166,35,.4)':'rgba(255,255,255,.12)');
+    l.setAttribute('stroke-width',maj?'1.2':'.7');
+    g.appendChild(l);
+  }
+}
+
+function drawCKMilestones(){
+  const g=document.getElementById('ck-miles');g.innerHTML='';
+  [{h:4,'l':'H4',c:'#00FF88'},{h:4.25,'l':'Q1',c:'#00FF88'},
+   {h:4.5,'l':'Q2',c:'#4ECDC4'},{h:4.75,'l':'Q3',c:'#445566'},{h:5,'l':'H5',c:'#FF6B35'}
+  ].forEach(m=>{
+    const a=hToA(m.h),pi=ckPolar(a,CR-8),pl=ckPolar(a,CR+22);
+    const dot=document.createElementNS(NS,'circle');
+    dot.setAttribute('cx',pi.x);dot.setAttribute('cy',pi.y);
+    dot.setAttribute('r',m.h===4||m.h===5?'4.5':'3');dot.setAttribute('fill',m.c);
+    dot.setAttribute('filter','url(#glow)');g.appendChild(dot);
+    const txt=document.createElementNS(NS,'text');
+    txt.setAttribute('x',pl.x);txt.setAttribute('y',pl.y);
+    txt.setAttribute('text-anchor','middle');txt.setAttribute('dominant-baseline','middle');
+    txt.setAttribute('font-family','Orbitron,monospace');txt.setAttribute('font-size','6');
+    txt.setAttribute('font-weight','700');txt.setAttribute('fill',m.c);
+    txt.textContent=m.l;g.appendChild(txt);
+  });
+}
+
+function setupCKArcs(){
+  const p1=arcP(4,4.25);
+  const d=document.getElementById('ck-done');d.setAttribute('stroke-dasharray',p1.da);d.setAttribute('stroke-dashoffset',p1.off);
+  const p2=arcP(4.25,4.28036);
+  const c=document.getElementById('ck-curr');c.setAttribute('stroke-dasharray',p2.da);c.setAttribute('stroke-dashoffset',p2.off);
+  const p3=arcP(4.28036,4.5);
+  const n=document.getElementById('ck-next');n.setAttribute('stroke-dasharray',p3.da);n.setAttribute('stroke-dashoffset',p3.off);
+}
+
+function drawCKYah(){
+  const g=document.getElementById('ck-yah');g.innerHTML='';
+  const a=hToA(4.28036),pi=ckPolar(a,58),po=ckPolar(a,CR+4),pd=ckPolar(a,CR-8);
+  const l=document.createElementNS(NS,'line');
+  l.setAttribute('x1',pi.x);l.setAttribute('y1',pi.y);
+  l.setAttribute('x2',po.x);l.setAttribute('y2',po.y);
+  l.setAttribute('stroke','#F5A623');l.setAttribute('stroke-width','1.2');
+  l.setAttribute('stroke-dasharray','3 2');l.setAttribute('opacity','.5');g.appendChild(l);
+  const dot=document.createElementNS(NS,'circle');
+  dot.setAttribute('cx',pd.x);dot.setAttribute('cy',pd.y);
+  dot.setAttribute('r','5');dot.setAttribute('fill','#F5A623');
+  dot.setAttribute('filter','url(#sglow)');g.appendChild(dot);
+  const pr=document.createElementNS(NS,'circle');
+  pr.setAttribute('cx',pd.x);pr.setAttribute('cy',pd.y);
+  pr.setAttribute('r','9');pr.setAttribute('fill','none');
+  pr.setAttribute('stroke','#F5A623');pr.setAttribute('stroke-width','1');
+  pr.setAttribute('opacity','.4');pr.id='ck-pulse';g.appendChild(pr);
+}
+
+function drawCKLabels(){
+  const g=document.getElementById('ck-labels');g.innerHTML='';
+  [4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8,4.9].forEach(h=>{
+    const a=hToA(h),p=ckPolar(a,CR+34);
+    const t=document.createElementNS(NS,'text');
+    t.setAttribute('x',p.x);t.setAttribute('y',p.y);
+    t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','middle');
+    t.setAttribute('font-family','Share Tech Mono,monospace');t.setAttribute('font-size','5.5');
+    t.setAttribute('fill',h<=4.28?'rgba(245,166,35,.45)':'rgba(68,85,102,.45)');
+    t.textContent=h.toFixed(1);g.appendChild(t);
+  });
+}
+
+// Pulse animation
+let pr=9,pd=1;
+function animPulse(){
+  const ring=document.getElementById('ck-pulse');if(!ring)return;
+  pr+=pd*.15;if(pr>14)pd=-1;if(pr<9){pd=1;}
+  ring.setAttribute('r',pr);
+  ring.setAttribute('opacity',Math.max(0,0.4-(pr-9)*0.04));
+}
+
+drawCKTicks();setupCKArcs();drawCKMilestones();drawCKYah();drawCKLabels();
+
+// Progress bar animation
+setTimeout(()=>{
+  const pf=document.getElementById('progFill');
+  if(pf)pf.style.width='28.04%';
+},800);
+
+// ═══════════════════════════════════════════
+// DCA CALCULATOR
+// ═══════════════════════════════════════════
+let dcaDuration=12;
+function setDuration(m,el){
+  dcaDuration=m;
+  document.querySelectorAll('#page-dca .conv-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+document.getElementById('dcaAmount').addEventListener('input',function(){
+  document.getElementById('dcaAmountVal').textContent='Rp '+parseInt(this.value).toLocaleString('id');
+});
+
+function calcDCA(){
+  const monthly=parseInt(document.getElementById('dcaAmount').value);
+  const btcPrice=parseInt(document.getElementById('dcaBtcPrice').value)||btcPriceIDR;
+  const months=dcaDuration;
+  const totalModal=monthly*months;
+  const avgPrice=btcPrice;
+  const totalBTC=totalModal/avgPrice;
+
+  document.getElementById('dcaModal').textContent='Rp'+fmtIDR(totalModal);
+  document.getElementById('dcaBtc').textContent=totalBTC.toFixed(6)+' ₿';
+
+  // Scenarios
+  const sc2=[
+    {l:'🐻 Bear',p:2e9,c:'#FF4455'},
+    {l:'⚖ Base',p:5e9,c:'#4ECDC4'},
+    {l:'🐂 Bull',p:10e9,c:'#F5A623'},
+    {l:'🚀 Moon',p:25e9,c:'#FFD166'},
+  ];
+  const sg=document.getElementById('dcaScenarios');sg.innerHTML='';
+  sc2.forEach(s=>{
+    const val=totalBTC*s.p;
+    const ret=((val-totalModal)/totalModal*100).toFixed(0);
+    sg.innerHTML+=`<div class="sc-card">
+      <div class="sc-badge">${s.l}</div>
+      <div class="sc-price" style="color:${s.c};font-size:11px">${fmtIDR(s.p)}/BTC</div>
+      <div class="sc-val" style="color:${s.c}">${fmtIDR(val)}</div>
+      <div class="sc-ret">+${ret}%</div>
+    </div>`;
+  });
+
+  // Bar chart
+  const chart=document.getElementById('dcaChart');chart.innerHTML='';
+  const years=Math.ceil(months/12);
+  for(let y=1;y<=Math.max(years,2);y++){
+    const m=Math.min(y*12,months);
+    const inv=monthly*m;
+    const bullVal=inv/btcPrice*10e9;
+    const maxVal=monthly*months/btcPrice*10e9;
+    const iH=Math.round((inv/maxVal)*80);
+    const bH=Math.round((bullVal/maxVal)*80);
+    chart.innerHTML+=`<div class="bar-grp">
+      <div class="bar-outer" style="height:84px">
+        <div class="bar-inner modal" style="height:${Math.min(bH,84)}px;position:absolute;bottom:0;width:45%;left:0"></div>
+        <div class="bar-inner" style="height:${Math.min(iH,84)}px;position:absolute;bottom:0;width:45%;right:0"></div>
+      </div>
+      <div class="bar-year">${y < years ? y+'Thn' : months+'Bln'}</div>
+    </div>`;
+  }
+
+  document.getElementById('dcaResult').style.display='block';
+  showToast('✓ Kalkulasi selesai!');
+}
+
+// ═══════════════════════════════════════════
+// SATOSHI CONVERTER
+// ═══════════════════════════════════════════
+let convMode='idr';
+function setMode(m){
+  convMode=m;
+  ['idr','sat','btc','idrbtc'].forEach(x=>{
+    document.getElementById('mode'+x.charAt(0).toUpperCase()+x.slice(1)).classList.remove('active');
+  });
+  document.getElementById('mode'+m.charAt(0).toUpperCase()+m.slice(1)).classList.add('active');
+  const labels={
+    idr:['▸ MASUKKAN JUMLAH RUPIAH','RUPIAH (IDR)','SATOSHI'],
+    sat:['▸ MASUKKAN JUMLAH SATOSHI','SATOSHI','RUPIAH (IDR)'],
+    btc:['▸ MASUKKAN JUMLAH BTC','BTC','RUPIAH (IDR)'],
+    idrbtc:['▸ MASUKKAN JUMLAH RUPIAH','RUPIAH (IDR)','BTC'],
+  };
+  const lb=labels[m];
+  document.getElementById('convInputLabel').textContent=lb[0];
+  document.getElementById('convFromLabel').textContent=lb[1];
+  document.getElementById('convToLabel').textContent=lb[2];
+  document.getElementById('convInput').value='';
+  document.getElementById('convFrom').textContent='0';
+  document.getElementById('convTo').textContent='0';
+}
+
+function doConvert(){
+  const val=parseFloat(document.getElementById('convInput').value)||0;
+  let from='',to='';
+  if(convMode==='idr'){
+    const sat=Math.round(val/(btcPriceIDR/1e8));
+    from='Rp '+val.toLocaleString('id');to=fmtSat(sat);
+    document.getElementById('convFrom').textContent=from;
+    document.getElementById('convTo').textContent=to;
+  }else if(convMode==='sat'){
+    const idr=val*(btcPriceIDR/1e8);
+    from=Math.round(val).toLocaleString('id')+' sat';to='Rp '+fmtIDR(idr);
+    document.getElementById('convFrom').textContent=from;
+    document.getElementById('convTo').textContent=to;
+  }else if(convMode==='btc'){
+    const idr=val*btcPriceIDR;
+    from=val+' BTC';to='Rp '+fmtIDR(idr);
+    document.getElementById('convFrom').textContent=from;
+    document.getElementById('convTo').textContent=to;
+  }else{
+    const btc=val/btcPriceIDR;
+    from='Rp '+val.toLocaleString('id');to=btc.toFixed(8)+' BTC';
+    document.getElementById('convFrom').textContent=from;
+    document.getElementById('convTo').textContent=to;
+  }
+}
+
+function updateQuickGrid(){
+  const qg=document.getElementById('quickGrid');if(!qg)return;
+  const amounts=[10000,50000,100000,500000,1000000,2500000];
+  qg.innerHTML='';
+  amounts.forEach(a=>{
+    const sat=Math.round(a/(btcPriceIDR/1e8));
+    qg.innerHTML+=`<div class="quick-btn" onclick="document.getElementById('convInput').value=${a};setMode('idr');doConvert()">
+      <div class="quick-idr">Rp ${a>=1e6?(a/1e6).toFixed(1)+'Jt':(a/1e3)+'rb'}</div>
+      <div class="quick-sat">${fmtSat(sat)}</div>
+    </div>`;
+  });
+}
+
+// ═══════════════════════════════════════════
+// PRICE ALERTS
+// ═══════════════════════════════════════════
+let alerts=JSON.parse(localStorage.getItem('bb-alerts')||'[]');
+let alertDir='above';
+
+function setAlertDir(d,el){
+  alertDir=d;
+  document.getElementById('alertDir1').classList.remove('active');
+  document.getElementById('alertDir2').classList.remove('active');
+  el.classList.add('active');
+}
+
+function saveAlerts(){localStorage.setItem('bb-alerts',JSON.stringify(alerts))}
+
+function addAlert(){
+  const price=parseInt(document.getElementById('alertPrice').value);
+  if(!price||price<=0){showToast('⚠ Masukkan harga yang valid!');return}
+  alerts.push({id:Date.now(),price,dir:alertDir,triggered:false,created:new Date().toLocaleDateString('id')});
+  saveAlerts();renderAlerts();
+  document.getElementById('alertPrice').value='';
+  showToast('✓ Alert ditambahkan!');
+}
+
+function removeAlert(id){
+  alerts=alerts.filter(a=>a.id!==id);
+  saveAlerts();renderAlerts();showToast('Alert dihapus');
+}
+
+function renderAlerts(){
+  const list=document.getElementById('alertList');
+  document.getElementById('alertCount').textContent=alerts.length;
+  if(alerts.length===0){list.innerHTML='<div class="alert-empty">Belum ada alert.<br>Set target harga di atas.</div>';return}
+  list.innerHTML='';
+  alerts.forEach(a=>{
+    const cls=a.triggered?(a.dir==='above'?'triggered':'triggered-down'):'';
+    const dotCls=a.triggered?(a.dir==='above'?'up':'down'):'wait';
+    list.innerHTML+=`<div class="alert-item ${cls}">
+      <div class="alert-dot ${dotCls}"></div>
+      <div class="alert-info">
+        <div class="alert-price">Rp ${fmtIDR(a.price)}</div>
+        <div class="alert-desc">${a.dir==='above'?'⬆ Naik ke atas':'⬇ Turun ke bawah'} · ${a.created}${a.triggered?' · ✓ TERCAPAI':''}</div>
+      </div>
+      <button class="alert-del" onclick="removeAlert(${a.id})">✕</button>
+    </div>`;
+  });
+}
+
+function checkAlerts(){
+  let fired=false;
+  alerts.forEach(a=>{
+    if(a.triggered)return;
+    if(a.dir==='above'&&btcPriceIDR>=a.price){a.triggered=true;fired=true;showToast('🔔 Alert! BTC naik ke Rp'+fmtIDR(a.price))}
+    if(a.dir==='below'&&btcPriceIDR<=a.price){a.triggered=true;fired=true;showToast('🔔 Alert! BTC turun ke Rp'+fmtIDR(a.price))}
+  });
+  if(fired){saveAlerts();renderAlerts()}
+}
+
+async function reqNotif(){
+  if('Notification' in window){
+    const p=await Notification.requestPermission();
+    if(p==='granted'){document.getElementById('notifBanner').style.display='none';showToast('✓ Notifikasi aktif!')}
+  }
+}
+
+if(Notification&&Notification.permission==='granted')document.getElementById('notifBanner').style.display='none';
+renderAlerts();
+
+// ═══════════════════════════════════════════
+// KNOWLEDGE BASE
+// ═══════════════════════════════════════════
+const knowledgeData=[
+  {
+    id:1,cls:'c1',icon:'⏰',title:'HALVING & SIKLUS',
+    desc:'Siklus 4 tahun yang mengatur semua pergerakan Bitcoin',
+    tag:'FUNDAMENTAL',
+    content:[
+      {p:'Halving adalah peristiwa otomatis setiap 210.000 blok (~4 tahun) di mana hadiah penambang dipotong 50%. Ini mekanisme deflasi bawaan Bitcoin — supply baru makin berkurang setiap siklus.'},
+      {p:'4 FASE SIKLUS: Akumulasi (smart money beli diam-diam) → Pre-Halving Rally → Bull Run post-halving → Bear Market koreksi 70-80%.'},
+      {p:'POSISI KITA: h=4.28 = 28% perjalanan siklus ke-5. Masih 72% tersisa sebelum Halving ke-5 di ~2028. ATH $126K sudah terjadi di h=4.25 (Oktober 2025).'},
+    ],
+    quote:'Setiap hari Bitcoin tidak mati, peluang hidupnya ke depan justru makin besar — bukan berkurang.',
+  },
+  {
+    id:2,cls:'c2',icon:'📊',title:'ON-CHAIN ANALYSIS',
+    desc:'Membaca DNA tersembunyi pasar Bitcoin',
+    tag:'ANALISIS',
+    content:[
+      {p:'FEAR & GREED INDEX: Skala 0-100 psikologi pasar. Extreme Fear (<20) = zona beli terbaik historis. Extreme Greed (>80) = potensi koreksi besar.'},
+      {p:'PUELL MULTIPLE: Mengukur profitabilitas miner. Nilai rendah (<0.5) = miner tidak untung = bottom historis. Nilai tinggi (>10) = puncak siklus.'},
+      {p:'UTXO AGE BANDS: Mengukur berapa lama Bitcoin tidak berpindah wallet. Holder lama tidak jual = supply makin ketat = bullish struktural.'},
+      {p:'MVRV Z-SCORE: Zona hijau (<0) = sangat undervalued. Zona merah (>7) = bubble. Saat ini ~1-2 = zona netral-wajar.'},
+    ],
+    quote:'On-chain data adalah sinyal yang jauh lebih jujur dari harga pasar atau berita.',
+  },
+  {
+    id:3,cls:'c3',icon:'⚡',title:'POWER LAW & METCALFE',
+    desc:'Matematika dan fisika di balik harga Bitcoin',
+    tag:'MATEMATIKA',
+    content:[
+      {p:'POWER LAW (Santostasi): Harga = 1.0117 × 10^-17 × (hari sejak Genesis)^5.82. Bitcoin berperilaku seperti organisme hidup, bukan instrumen keuangan biasa.'},
+      {p:'HUKUM METCALFE: Nilai jaringan = kuadrat jumlah pengguna. Pengguna 2x = nilai 4x. Lebih dari 70% varians nilai Bitcoin jangka panjang dijelaskan oleh hukum ini.'},
+      {p:'PREDIKSI: Power Law menempatkan Bitcoin di $300K-$1 juta jangka panjang. Fidelity memprediksi $1 juta di 2030 berdasarkan Metcalfe. Bukan hype — ini matematika.'},
+    ],
+    quote:'Bitcoin adalah organisme matematika yang tumbuh mengikuti hukum fisika.',
+  },
+  {
+    id:4,cls:'c4',icon:'🔐',title:'FILOSOFI CYPHERPUNK',
+    desc:'Gerakan bawah tanah yang melahirkan Bitcoin',
+    tag:'SEJARAH',
+    content:[
+      {p:'Bitcoin lahir dari gerakan Cypherpunk yang sudah berjalan 30 tahun sebelum Satoshi. Mereka memperingatkan: pengawasan massal, monetisasi data, kehancuran privasi keuangan.'},
+      {p:'SILSILAH: DigiCash (1989) → Hashcash (1997) → b-money (1998) → Bit Gold (1998) → Bitcoin (2008). Satoshi menggabungkan semua inovasi menjadi sempurna.'},
+      {p:'MENGAPA SATOSHI ANONIM: Jika Satoshi dikenal, ia bisa dipenjara atau dipaksa memasukkan backdoor. Menghilang adalah pengorbanan tertinggi agar Bitcoin tidak punya titik lemah.'},
+    ],
+    quote:'Cypherpunks write code — bukan berdebat, bukan meminta izin, tapi membangun.',
+  },
+  {
+    id:5,cls:'c5',icon:'🌍',title:'CBDC VS BITCOIN',
+    desc:'Perlawanan dua visi dunia yang berlawanan',
+    tag:'GEOPOLITIK',
+    content:[
+      {p:'CBDC (mata uang digital bank sentral): 137 negara sedang mengembangkannya. Fitur berbahaya: bisa kadaluarsa, diprogram untuk tempat tertentu, dibekukan tanpa pengadilan, pengawasan 100%.'},
+      {p:'PARADOKS TERBESAR: CBDC membuktikan Bitcoin benar sejak awal. Bank sentral mengakui mengembangkan CBDC sebagai respons atas ancaman Bitcoin. Tanpa Bitcoin, tidak akan ada CBDC.'},
+      {p:'AS MELARANG CBDC (Juli 2025): Anti-CBDC Surveillance State Act disahkan DPR AS. Negara paling berkuasa di dunia memilih Bitcoin — mempertahankan Strategic Reserve 200.000+ BTC.'},
+    ],
+    quote:'CBDC adalah penjara digital paling canggih dalam sejarah. Bitcoin adalah kunci pintunya.',
+  },
+  {
+    id:6,cls:'c6',icon:'🏛️',title:'FRAMEWORK INVESTASI',
+    desc:'Sistem investasi berdasarkan pemahaman, bukan hype',
+    tag:'INVESTASI',
+    content:[
+      {p:'5 PILAR: 1) Tentukan horizon waktu (min 4 tahun). 2) DCA rutin setiap Senin 10-11 WIB. 3) Beli 2-3x saat F&G <25. 4) Hardware wallet untuk 80-90% holdings. 5) No leverage, no all-in.'},
+      {p:'SINYAL BELI AGRESIF (5-6 terpenuhi): F&G <20, di bawah 200-week MA, Puell rendah, UTXO long-term naik, 6-18 bulan post-halving, M2 Global ekspansi.'},
+      {p:'PAJAK INDONESIA: PPh 22 Final 0.21% dipotong otomatis oleh exchange resmi (Indodax/Pintu). PPN sudah dihapus sejak Agustus 2025. Laporkan sebagai aset di SPT tahunan.'},
+    ],
+    quote:'Framework terbaik adalah yang bisa kamu jalankan konsisten selama 10 tahun.',
+  },
+];
+
+const quotes=[
+  'Bitcoin bukan produk teknologi. Ia adalah penemuan — seperti matematika atau api.',
+  'Not your keys, not your coins — Bitcoin di exchange hanya janji tertulis dari perusahaan.',
+  'Kamu tidak perlu tahu siapa yang menciptakan matematika untuk mempercayai bahwa 2+2=4.',
+  'Setiap bear market adalah kesempatan akumulasi terbaik yang terbukti dalam sejarah.',
+  'Bitcoin adalah argumen bahwa manusia tidak perlu mempercayai manusia lain untuk bekerja sama.',
+  'Framework terbaik adalah yang bisa kamu jalankan konsisten selama 10 tahun.',
+  'Volatilitas adalah harga yang kamu bayar untuk aset yang tidak bisa dikontrol siapapun.',
+  'Sistem mengalahkan emosi — selalu dan selamanya.',
+];
+
+function buildKnGrid(){
+  const g=document.getElementById('knGrid');
+  knowledgeData.forEach(k=>{
+    g.innerHTML+=`<div class="kn-card ${k.cls}" onclick="openKnModal(${k.id})">
+      <div class="kn-icon">${k.icon}</div>
+      <div class="kn-title">${k.title}</div>
+      <div class="kn-desc">${k.desc}</div>
+    </div>`;
+  });
+  document.getElementById('dailyQuote').textContent=quotes[new Date().getDay()%quotes.length];
+}
+
+function openKnModal(id){
+  const k=knowledgeData.find(x=>x.id===id);if(!k)return;
+  document.getElementById('modalTag').textContent=k.tag+' — BANTENBITCOIN DEEP KNOWLEDGE';
+  document.getElementById('modalTitle').textContent=k.icon+' '+k.title;
+  let body='';
+  k.content.forEach(c=>{body+=`<div class="point">${c.p}</div>`});
+  body+=`<div class="modal-quote">"${k.quote}"<br><span style="font-size:10px;color:var(--muted);font-style:normal">— BantenBitcoin Deep Knowledge Guide</span></div>`;
+  document.getElementById('modalBody').innerHTML=body;
+  document.getElementById('knModal').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('knModal').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+buildKnGrid();
+
+// ═══════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ═══════════════════════════════════════════
+// INSTALL PROMPT
+// ═══════════════════════════════════════════
+let dPrompt;
+const ib=document.getElementById('installBanner');
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();dPrompt=e;
+  setTimeout(()=>ib.classList.add('show'),4000);
+});
+document.getElementById('installBtn').addEventListener('click',async()=>{
+  if(!dPrompt)return;
+  dPrompt.prompt();
+  const{outcome}=await dPrompt.userChoice;
+  dPrompt=null;ib.classList.remove('show');
+});
+document.getElementById('dismissBtn').addEventListener('click',()=>ib.classList.remove('show'));
+
+// ═══════════════════════════════════════════
+// MAIN LOOP
+// ═══════════════════════════════════════════
+function loop(t){
+  drawStars(t/1000);
+  animPulse();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ═══════════════════════════════════════════
+// SPLASH
+// ═══════════════════════════════════════════
+setTimeout(()=>{
+  document.getElementById('splash').classList.add('out');
+  updateQuickGrid();
+},2200);
+
+// ═══════════════════════════════════════════
+// SERVICE WORKER
+// ═══════════════════════════════════════════
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js')
+      .then(r=>console.log('[BB-PWA] SW ready'))
+      .catch(e=>console.warn('[BB-PWA] SW:',e));
+  });
+}
+</script>
+</body>
+</html>
